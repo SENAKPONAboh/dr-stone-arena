@@ -4,6 +4,7 @@
 // les deux moyens d'avoir des vies : 1) le Premium (vies qui reviennent plus vite), 2) inviter des amis
 // avec son lien (+3 vies par ami inscrit qui joue son 1er cas). Aucune logique de vies ici : affichage seul.
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import HudPill from '@/components/ui/HudPill';
@@ -54,7 +55,13 @@ export function LivesWaysSheet({ open, onClose, premiumTier }: { open: boolean; 
 
   const canUpgrade = hasBetterPlan(premiumTier);
 
-  return (
+  // Rendu dans <body> : la barre du haut a un flou (backdrop-filter) qui enfermait le panneau
+  // « fixed » dans la barre elle-même au lieu de couvrir tout l'écran.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div key="lives-ways" className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 sm:items-center"
@@ -71,7 +78,8 @@ export function LivesWaysSheet({ open, onClose, premiumTier }: { open: boolean; 
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
