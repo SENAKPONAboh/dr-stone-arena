@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutGroup, motion } from 'framer-motion';
 import NotificationBell from '@/components/dashboard/NotificationBell';
 import HudPill from '@/components/ui/HudPill';
+import { LivesPillWithPlus } from '@/components/dashboard/LivesWays';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import Logo from '@/components/ui/Logo';
 import ThemeSwitch from '@/components/ui/ThemeSwitch';
@@ -123,7 +124,7 @@ export default function AppShell({
             <div className="flex items-center gap-1.5">
               <HudPill kind="flame" value={user.streak} />
               <HudPill kind="xp" value={user.xp} />
-              <HudPill kind="lives" value={user.lives} />
+              <LivesPillWithPlus lives={user.lives} premiumTier={user.isPremium ? user.premiumTier : null} />
               {premium && <PremiumBadge className="hidden sm:inline-flex" />}
             </div>
 

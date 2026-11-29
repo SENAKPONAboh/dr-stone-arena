@@ -99,3 +99,20 @@ export async function rewardInviterIfDue(inviteeId: string) {
     if (!tableMissing(e)) console.error('Invitation (récompense) :', e);
   }
 }
+
+// ===== Annonce « Le + à côté de tes vies » : montrée UNE fois à chaque joueur =====
+// Notée dans LeagueSetting (clé « vu:annonce-vies-plus:<id> »), sans nouvelle table. Non bloquant.
+const LIVES_ANNOUNCE_PREFIX = 'vu:annonce-vies-plus:';
+
+export async function shouldShowLivesAnnouncement(userId: string): Promise<boolean> {
+  try {
+    const seen = await prisma.leagueSetting.findUnique({ where: { key: `${LIVES_ANNOUNCE_PREFIX}${userId}` }, select: { key: true } });
+    return !seen;
+  } catch {
+    return false;
+  }
+}
+
+export async function markLivesAnnouncementSeen(userId: string) {
+  await prisma.leagueSetting.createMany({ data: [{ key: `${LIVES_ANNOUNCE_PREFIX}${userId}`, value: new Date().toISOString() }], skipDuplicates: true });
+}

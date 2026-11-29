@@ -38,7 +38,8 @@ import { getLeagueView, demoAllowed, demoLeagueView, leaguesOpen, announceLeague
 import { grantMonthlyPremiumUa } from '@/lib/league-profile';
 import { PremiumOfferAuto } from '@/components/premium/PremiumOfferSheet';
 import InviteForLives from '@/components/dashboard/InviteForLives';
-import { getOrCreateInviteCode, getInviteStats } from '@/lib/invites';
+import { getOrCreateInviteCode, getInviteStats, shouldShowLivesAnnouncement } from '@/lib/invites';
+import LivesAnnouncePopup from '@/components/dashboard/LivesAnnouncePopup';
 
 export default async function EtudiantDashboard({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   const user = await getCurrentUserCore();
@@ -184,11 +185,16 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
   const trophy = await getTrophyPopup(user.id);
   // Annonce « Top 3 Saphir » à chaque joueur, une seule fois (après la fenêtre de trophée s'il en a une)
   const saphirWinners = !trophy && leaguesOpen() ? await getSaphirAnnouncement(user.id) : null;
+  // Annonce « Gagne des vies » (le + à côté des cœurs), une seule fois, quand aucune autre fenêtre n'est ouverte
+  const livesAnnounce = !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
+    ? await Promise.all([getOrCreateInviteCode(user.id), getInviteStats(user.id)])
+    : null;
 
   return (
     <div className="space-y-5">
       {trophy && <TrophyPopup popupKey={trophy.key} title={trophy.title} subtitle={trophy.subtitle} xp={trophy.xp} rank={trophy.rank} />}
       {saphirWinners && <SaphirAnnouncePopup winners={saphirWinners} bonus={SAPHIR_BONUS} meId={user.id} />}
+      {livesAnnounce && <LivesAnnouncePopup premiumTier={user.isPremium ? user.premiumTier : null} code={livesAnnounce[0]} joined={livesAnnounce[1].joined} rewarded={livesAnnounce[1].rewarded} />}
 
       {/* Invitations de duel (bannière géante — uniquement si présentes) */}
       {duelInvites.length > 0 && (
