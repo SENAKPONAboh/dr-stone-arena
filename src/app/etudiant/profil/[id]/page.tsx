@@ -19,6 +19,7 @@ import SeasonPalmares from '@/components/ui/SeasonPalmares';
 import TournoiTrophies from '@/components/ui/TournoiTrophies';
 import { getTournoiTrophies } from '@/lib/tournoi';
 import LegendMark from '@/components/ui/LegendMark';
+import LegendAvatar from '@/components/ui/LegendAvatar';
 import { getXpGrade, TOP_GRADE } from '@/lib/grades';
 import LegendLightning from '@/components/ui/LegendLightning';
 import { getSeasonSummary } from '@/lib/seasons';
@@ -125,7 +126,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         <div className={cardClass} style={cardInline}>
 
           {/* Photo — CADRE 2.0 > Anneau d'Or > simple */}
-          <div className="relative mx-auto mb-4">
+          <div className="relative mx-auto mb-4 flex justify-center">
+            <LegendAvatar count={seasons.gradeCounts[7]} size={96}>
             {profileUser.passActive || profileUser.activeFrameId || profileUser.isPremium ? (
               <GoldAvatar
                 imageUrl={profileUser.imageUrl}
@@ -151,6 +153,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 </div>
               </div>
             )}
+            </LegendAvatar>
           </div>
 
           <h2 className="text-2xl font-extrabold">

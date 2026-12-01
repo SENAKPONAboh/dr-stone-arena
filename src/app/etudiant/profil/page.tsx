@@ -18,6 +18,7 @@ import SeasonPalmares from '@/components/ui/SeasonPalmares';
 import TournoiTrophies from '@/components/ui/TournoiTrophies';
 import { getTournoiTrophies } from '@/lib/tournoi';
 import LegendMark from '@/components/ui/LegendMark';
+import LegendAvatar from '@/components/ui/LegendAvatar';
 import type { CSSProperties } from 'react';
 import { getTitleDef, getThemeDef } from '@/lib/personnalisation-data';
 import GoldAvatar from '@/components/ui/GoldAvatar';
@@ -99,7 +100,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
           {/* Photo de profil : cadre équipé > Anneau d'Or (Pass) > simple */}
           {equipped?.passActive || equipped?.activeFrameId || user.isPremium ? (
             <div className="relative mx-auto mb-4 flex justify-center">
-              <GoldAvatar imageUrl={user.imageUrl} initials={`${user.prenom.charAt(0)}${user.nom.charAt(0)}`} passActive={!!equipped?.passActive} premium={user.isPremium} frameKey={equipped?.activeFrameId} size={96} />
+              <LegendAvatar count={seasons.gradeCounts[7]} size={96}><GoldAvatar imageUrl={user.imageUrl} initials={`${user.prenom.charAt(0)}${user.nom.charAt(0)}`} passActive={!!equipped?.passActive} premium={user.isPremium} frameKey={equipped?.activeFrameId} size={96} /></LegendAvatar>
             </div>
           ) : (
             <>
@@ -107,6 +108,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
             {user.isPremium && (
               <div className="absolute inset-0 rounded-full bg-yellow-400 blur-md animate-pulse"></div>
             )}
+            <LegendAvatar count={seasons.gradeCounts[7]} size={96}>
             <div className="relative">
               {user.imageUrl ? (
                 <img src={user.imageUrl} alt="Profile" className={`w-24 h-24 rounded-full mx-auto object-cover shadow-md ${user.isPremium ? 'border-4 border-yellow-400' : 'border-4 border-emerald-500'}`} />
@@ -116,6 +118,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
                 </div>
               )}
             </div>
+            </LegendAvatar>
           </div>
 
             </>

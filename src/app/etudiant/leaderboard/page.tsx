@@ -12,6 +12,7 @@ import { getXpGrade } from '@/lib/grades';
 import { unstable_cache } from 'next/cache';
 import { getLegendCounts } from '@/lib/seasons';
 import LegendMark from '@/components/ui/LegendMark';
+import LegendAvatar from '@/components/ui/LegendAvatar';
 import TitleBadge from '@/components/ui/TitleBadge';
 import GradeInsignia from '@/components/ui/GradeInsignia';
 import LegendRowStorm from '@/components/ui/LegendRowStorm';
@@ -147,14 +148,16 @@ export default async function FullLeaderboardPage({ searchParams }: { searchPara
                     </div>
 
                     <Link href={`/etudiant/profil/${u.id}`} className="flex min-w-0 flex-1 items-center gap-3 transition-opacity hover:opacity-80">
-                      <GoldAvatar
-                        imageUrl={u.imageUrl}
-                        initials={`${u.prenom.charAt(0)}${u.nom.charAt(0)}`}
-                        passActive={u.passActive}
-                        premium={u.isPremium}
-                        frameKey={u.activeFrameId}
-                        size={40}
-                      />
+                      <LegendAvatar count={legends[u.id]} size={40}>
+                        <GoldAvatar
+                          imageUrl={u.imageUrl}
+                          initials={`${u.prenom.charAt(0)}${u.nom.charAt(0)}`}
+                          passActive={u.passActive}
+                          premium={u.isPremium}
+                          frameKey={u.activeFrameId}
+                          size={40}
+                        />
+                      </LegendAvatar>
                       <div className="min-w-0">
                         <p className="flex items-center gap-1 truncate font-bold text-ink">
                           {u.pseudo || `${u.prenom} ${u.nom}`}

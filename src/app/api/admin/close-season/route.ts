@@ -4,9 +4,14 @@ import { getCurrentUserCore } from '@/lib/auth';
 import { getXpGrade, TOP_GRADE } from '@/lib/grades';
 import { seasonLabel } from '@/lib/seasons';
 import { pushMany } from '@/lib/notify';
+import { creditUa } from '@/lib/league-profile';
+
+// Cadeau de fin de saison pour chaque joueur qui termine le mois Légende Immortelle (UA de boutique, jamais retirables).
+const LEGEND_GIFT_UA = 10000;
 
 // 🏁 CLÔTURE DE SAISON (mensuelle) — enregistre le grade final de chaque étudiant, puis remet les XP à zéro.
-// Conservé : comptes, flamme, vies, duels, badges, UA, boutique… Seuls les XP repartent de zéro.
+// Conservé : comptes, flamme, vies, duels, badges, UA, boutique, LIGUES (points et étoiles)… Seuls les XP repartent de zéro.
+// Les Légendes Immortelles reçoivent +10 000 UA de boutique et gardent l'insigne ⚡×N (lu dans SeasonResult).
 // Protégé contre le double clic : un même mois ne peut être clôturé qu'une seule fois.
 export async function POST(request: Request) {
   const admin = await getCurrentUserCore();
@@ -53,6 +58,14 @@ export async function POST(request: Request) {
             };
           }),
         });
+      }
+      // ⚡ Cadeau Légende : +10 000 UA de boutique (une seule fois par saison : la saison ne peut être clôturée qu'une fois)
+      for (const r of rows.filter(r => r.gradeIndex === TOP_GRADE.index)) {
+        await creditUa(r.userId, LEGEND_GIFT_UA, 'LEGENDE', season, tx);
+        await tx.notification.create({ data: {
+          userId: r.userId, icon: '⚡',
+          message: `Tu as terminé la saison ${label} Légende Immortelle ! Cadeau : +${LEGEND_GIFT_UA.toLocaleString('fr-FR')} UA dans ta boutique, et l'insigne ⚡ de Légende sur ton profil pour toujours.`,
+        } });
       }
       await tx.user.updateMany({ where: { role: 'ETUDIANT' }, data: { xp: 0 } });
     }, { timeout: 60000 });
