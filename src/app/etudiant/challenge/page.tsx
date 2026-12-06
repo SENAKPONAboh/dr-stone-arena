@@ -113,6 +113,7 @@ export default async function ChallengePage() {
         chapter: { name: clinicalCase.chapter.name, subject: { name: clinicalCase.chapter.subject.name } },
       }}
       caseNumber={caseNumber}
+      userKey={user.id}
       total={caseIds.length}
       inviteCode={inviteCode}
     />

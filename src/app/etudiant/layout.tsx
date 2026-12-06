@@ -31,7 +31,7 @@ export default async function EtudiantLayout({ children }: { children: React.Rea
   return (
     <AppShell
       user={{
-        prenom: user.prenom, nom: user.nom, pseudo: user.pseudo, imageUrl: avatar?.imageUrl ?? null,
+        id: user.id, prenom: user.prenom, nom: user.nom, pseudo: user.pseudo, imageUrl: avatar?.imageUrl ?? null,
         xp: user.xp, lives: user.lives, streak: user.streak,
         anneeEtude: user.anneeEtude, isPremium: user.isPremium, premiumTier: user.premiumTier
       }}
