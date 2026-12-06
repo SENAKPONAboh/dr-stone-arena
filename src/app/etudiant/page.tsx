@@ -15,6 +15,8 @@ import { getTrophyPopup } from '@/lib/trophy-popup';
 import SeasonWelcome from '@/components/dashboard/SeasonWelcome';
 import { getSeasonWelcome } from '@/lib/season-welcome';
 import SaphirAnnouncePopup from '@/components/dashboard/SaphirAnnouncePopup';
+import TournoiEluPopup from '@/components/dashboard/TournoiEluPopup';
+import { getTournoiEluAnnouncement } from '@/lib/tournoi-elus';
 import { grantSaphirBonusOnce, getSaphirAnnouncement, SAPHIR_BONUS } from '@/lib/saphir-bonus';
 import { expireStaleDuels } from '@/lib/duel-server';
 import { getTodaySelection } from '@/lib/daily-cases';
@@ -187,17 +189,20 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
 
   // Animation « Bienvenue dans la saison N » après une clôture : prioritaire, les autres fenêtres attendent la visite suivante
   const seasonWelcome = await getSeasonWelcome(user.id);
-  const trophy = seasonWelcome ? null : await getTrophyPopup(user.id);
+  // « Tu es sélectionné(e) pour le Grand Tournoi » : les 2 premiers de chaque promotion de la saison 1, une seule fois
+  const tournoiElu = seasonWelcome ? null : await getTournoiEluAnnouncement(user.id, user.anneeEtude);
+  const trophy = seasonWelcome || tournoiElu ? null : await getTrophyPopup(user.id);
   // Annonce « Top 3 Saphir » à chaque joueur, une seule fois (après la fenêtre de trophée s'il en a une)
-  const saphirWinners = !seasonWelcome && !trophy && leaguesOpen() ? await getSaphirAnnouncement(user.id) : null;
+  const saphirWinners = !seasonWelcome && !tournoiElu && !trophy && leaguesOpen() ? await getSaphirAnnouncement(user.id) : null;
   // Annonce « Gagne des vies » (le + à côté des cœurs), une seule fois, quand aucune autre fenêtre n'est ouverte
-  const livesAnnounce = !seasonWelcome && !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
+  const livesAnnounce = !seasonWelcome && !tournoiElu && !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
     ? await Promise.all([getOrCreateInviteCode(user.id), getInviteStats(user.id)])
     : null;
 
   return (
     <div className="space-y-5">
       {seasonWelcome && <SeasonWelcome {...seasonWelcome} firstName={user.pseudo || user.prenom} />}
+      {tournoiElu && <TournoiEluPopup name={user.pseudo || user.prenom} place={tournoiElu.place} promo={getNiveauLabel(tournoiElu.anneeEtude)} imageUrl={tournoiElu.imageUrl} />}
       {trophy && <TrophyPopup popupKey={trophy.key} title={trophy.title} subtitle={trophy.subtitle} xp={trophy.xp} rank={trophy.rank} />}
       {saphirWinners && <SaphirAnnouncePopup winners={saphirWinners} bonus={SAPHIR_BONUS} meId={user.id} />}
       {livesAnnounce && <LivesAnnouncePopup premiumTier={user.isPremium ? user.premiumTier : null} code={livesAnnounce[0]} joined={livesAnnounce[1].joined} rewarded={livesAnnounce[1].rewarded} />}
