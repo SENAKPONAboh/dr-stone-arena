@@ -7,16 +7,19 @@ import type { BracketView } from '@/lib/grand-tournoi';
 
 const STATUS: Record<string, string> = { BROUILLON: '📝 Brouillon (invisible pour les joueurs)', PUBLIE: '🟢 Publié, en cours', TERMINE: '👑 Terminé' };
 
-export default function GrandTournoiAdmin({ view, ready, defaultDay, participants }: {
+export default function GrandTournoiAdmin({ view, ready, defaultDay, participants, drawSeasonLabel, viewSeasonLabel, canDrawNew }: {
   view: BracketView | null; ready: boolean; defaultDay: string;
   participants: { direct: number; thirds: number };
+  drawSeasonLabel: string | null; viewSeasonLabel: string | null; canDrawNew: boolean;
 }) {
   const router = useRouter();
   const [day, setDay] = useState(view?.config.startDay ?? defaultDay);
   const [prize, setPrize] = useState(view?.config.prize ?? '');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
-  const status = view?.config.status;
+  const shownStatus = view?.config.status;
+  // Tournoi précédent terminé + nouvelle saison clôturée : on repart d'un tirage neuf
+  const status = canDrawNew && shownStatus === 'TERMINE' ? undefined : shownStatus;
 
   const call = async (payload: Record<string, unknown>, label: string, okMsg: string) => {
     setBusy(label); setMsg('');
@@ -43,11 +46,12 @@ export default function GrandTournoiAdmin({ view, ready, defaultDay, participant
       <div>
         <h2 className="font-extrabold text-gray-800">👑 Grand Tournoi · élimination directe</h2>
         <p className="mt-1 text-xs leading-relaxed text-gray-500">
-          Qualifiés : les 2 premiers de chaque promotion de la saison 1 ({participants.direct}/14). Repêchage : les 3es ({participants.thirds}/7) — jour 1 : 3 matchs, le 3e
+          À la fin de chaque saison, une fois la saison clôturée. Prochain tirage : saison <b>{drawSeasonLabel ?? '— (aucune saison clôturée)'}</b>.
+          Qualifiés : les 2 premiers de chaque promotion ({participants.direct}/14). Repêchage : les 3es ({participants.thirds}/7) — jour 1 : 3 matchs, le 3e
           qui a le plus d'XP est exempté ; jour 2 : 2 matchs → 2 repêchés. Puis 8es (jour 3), quarts (4), demies (5), finale (6). Matchs de 8 h à 23 h, 10 cas MOYEN / DIFFICILE
           inédits de la promotion de chaque joueur (au tirage, une réserve de cas jamais vus est mise de côté pour chaque promotion et retirée des autres modes jusqu'à la fin du tournoi). Le passage au tour suivant et les notifications se font tout seuls à 23 h 05.
         </p>
-        {status && <p className="mt-2 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700">{STATUS[status]}</p>}
+        {shownStatus && <p className="mt-2 inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700">Saison {viewSeasonLabel} · {STATUS[shownStatus]}</p>}
       </div>
 
       {(!status || status === 'BROUILLON') && (

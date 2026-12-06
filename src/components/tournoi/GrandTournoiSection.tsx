@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
 import { getNiveauLabel } from '@/lib/niveau';
+import { seasonLabel } from '@/lib/seasons';
 import { readAnswers } from '@/lib/tournoi';
-import { GT_EDITION, advanceIfDue, getBracketView, matchPhase, roundOf, dayLabel, playerNames } from '@/lib/grand-tournoi';
+import { currentEdition, advanceIfDue, getBracketView, matchPhase, roundOf, dayLabel, playerNames } from '@/lib/grand-tournoi';
 import GrandTournoiBracket from '@/components/tournoi/GrandTournoiBracket';
 import Countdown from '@/components/tournoi/Countdown';
 import ArenaButton from '@/components/ui/ArenaButton';
@@ -14,7 +15,7 @@ export default async function GrandTournoiSection({ userId }: { userId: string }
   if (!view || view.config.status === 'BROUILLON') return null;
 
   const mySeats = await prisma.grandTournoiSeat.findMany({
-    where: { userId, match: { edition: GT_EDITION } },
+    where: { userId, match: { edition: (await currentEdition()) ?? '' } },
     include: { match: { include: { seats: true } } },
     orderBy: { match: { opensAt: 'asc' } },
   });
@@ -68,14 +69,9 @@ export default async function GrandTournoiSection({ userId }: { userId: string }
 
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl border border-gold/40 bg-slab p-6 text-center">
-        <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gold/15 text-4xl">👑</div>
-        <h1 className="font-display text-xl font-black text-ink">Grand Tournoi · Saison 1</h1>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-mute">
-          Les 2 meilleurs de chaque promotion + 2 repêchés parmi les 3es. Élimination directe, un tour par jour : 10 cas inédits par match,
-          le meilleur score gagne (puis le plus rapide).
-        </p>
-        {view.config.prize && <p className="mt-3 inline-block rounded-xl bg-gold/10 px-3 py-2 text-xs font-bold text-gold">🎁 {view.config.prize}</p>}
+      <section className="rounded-3xl border border-gold/40 bg-slab p-5 text-center">
+        <p className="font-display text-xs font-extrabold uppercase tracking-[0.25em] text-gold">Grand Tournoi · saison {seasonLabel(view.edition)}</p>
+        {view.config.prize && <p className="mt-2 inline-block rounded-xl bg-gold/10 px-3 py-2 text-xs font-bold text-gold">🎁 {view.config.prize}</p>}
       </section>
 
       {card}

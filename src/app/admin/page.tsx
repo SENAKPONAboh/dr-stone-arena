@@ -58,7 +58,7 @@ export default async function AdminDashboard() {
         { href: '/admin/users', icon: 'users', tone: 'sky', title: 'Gestion des étudiants', desc: 'Rechercher un compte, niveau, mot de passe, bannissement' },
         { href: '/admin/ambassadors', icon: 'handshake', tone: 'mala', title: 'Ambassadeurs', desc: 'Codes, filleuls, commissions et versements' },
         { href: '/admin/saison', icon: 'flag', tone: 'flame', title: 'Saison mensuelle', desc: 'Fin du mois : garder les grades puis remettre les XP à zéro' },
-        { href: '/admin/tournoi', icon: 'trophy', tone: 'gold', title: 'Tournoi mensuel', desc: 'Créer, publier et clôturer le tournoi des meilleurs' },
+        { href: '/admin/tournoi', icon: 'trophy', tone: 'gold', title: 'Grand Tournoi', desc: 'Tirage, tableau et suivi du tournoi de fin de saison' },
         { href: '/admin/suspects', icon: 'shield', tone: 'heart', title: 'Journal des suspects', desc: 'Réponses trop rapides, précision anormale : triche possible' },
       ],
     },

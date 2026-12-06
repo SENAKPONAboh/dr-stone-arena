@@ -82,7 +82,7 @@ export default async function FullLeaderboardPage({ searchParams }: { searchPara
             <span>🏅 Ma ligue de la semaine</span><span className="text-mala">→</span>
           </Link>
           <Link href="/etudiant/tournoi" className="mb-4 flex items-center justify-between rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-bold text-ink">
-            <span>🏆 Tournoi mensuel : les 10 premiers de chaque promotion</span><span className="text-gold">→</span>
+            <span>👑 Grand Tournoi : les 2 premiers de chaque promotion + repêchage des 3es</span><span className="text-gold">→</span>
           </Link>
 
           {/* ===== Onglets : Global | Niveau | Pays ===== */}

@@ -324,7 +324,7 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
           </Link>
         </div>
 
-        {/* Tournoi mensuel */}
+        {/* Grand Tournoi */}
         <TournoiHomeCard userId={user.id} />
 
         {/* Top 3 du niveau */}

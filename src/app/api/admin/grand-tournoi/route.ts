@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { getAdminOrNull } from '@/lib/auth';
 import { getNiveauLabel } from '@/lib/niveau';
 import {
-  GT_EDITION, ROUNDS, getGTConfig, setGTConfig, drawGrandTournoi, advanceGrandTournoi, assignMissingCases,
+  ROUNDS, currentEdition, lastClosedSeason, getGTConfig, setGTConfig, drawGrandTournoi, advanceGrandTournoi, assignMissingCases,
   dayLabel, dayWindow, playerNames, sendNotices,
 } from '@/lib/grand-tournoi';
 
@@ -23,23 +23,26 @@ export async function POST(request: Request) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(startDay)) return NextResponse.json({ error: 'Date du premier jour invalide.' }, { status: 400 });
       if (dayWindow(startDay, 0).closesAt.getTime() < Date.now()) return NextResponse.json({ error: 'Le premier jour est déjà passé.' }, { status: 400 });
       const prize = typeof body.prize === 'string' && body.prize.trim() ? body.prize.trim().slice(0, 200) : null;
-      const r = await drawGrandTournoi(startDay, prize);
+      const season = await lastClosedSeason();
+      if (!season) return NextResponse.json({ error: "Aucune saison clôturée : le Grand Tournoi se tire après la clôture d'une saison." }, { status: 400 });
+      const r = await drawGrandTournoi(startDay, prize, season);
       if (!r.ok) return NextResponse.json({ error: r.message }, { status: 400 });
       return NextResponse.json({ success: true });
     }
 
     // ============ PUBLIER (les joueurs voient le tableau et sont prévenus) ============
     if (body.action === 'publish') {
-      const config = await getGTConfig();
-      if (!config) return NextResponse.json({ error: "Fais d'abord le tirage." }, { status: 400 });
+      const edition = await currentEdition();
+      const config = edition ? await getGTConfig(edition) : null;
+      if (!edition || !config) return NextResponse.json({ error: "Fais d'abord le tirage." }, { status: 400 });
       if (config.status !== 'BROUILLON') return NextResponse.json({ error: 'Déjà publié.' }, { status: 400 });
       if (dayWindow(config.startDay, 0).opensAt.getTime() < Date.now()) {
         return NextResponse.json({ error: 'Le premier jour a déjà commencé : refais le tirage avec une date à venir.' }, { status: 400 });
       }
       await assignMissingCases();
-      await setGTConfig({ ...config, status: 'PUBLIE' });
+      await setGTConfig({ ...config, status: 'PUBLIE' }, prisma, edition);
 
-      const matches = await prisma.grandTournoiMatch.findMany({ where: { edition: GT_EDITION, round: { in: ['REP1', 'R16'] } }, include: { seats: true } });
+      const matches = await prisma.grandTournoiMatch.findMany({ where: { edition, round: { in: ['REP1', 'R16'] } }, include: { seats: true } });
       const names = await playerNames(matches.flatMap(m => m.seats.map(s => s.userId)));
       const rep2Day = dayLabel(dayWindow(config.startDay, ROUNDS[1].day).opensAt);
       const notices: { userId: string; icon: string; title: string; message: string }[] = [];
@@ -70,10 +73,12 @@ export async function POST(request: Request) {
 
     // ============ SUPPRIMER LE BROUILLON ============
     if (body.action === 'reset') {
-      const config = await getGTConfig();
-      if (config && config.status !== 'BROUILLON') return NextResponse.json({ error: 'Un tournoi publié ne peut pas être supprimé.' }, { status: 400 });
-      await prisma.grandTournoiMatch.deleteMany({ where: { edition: GT_EDITION } });
-      await prisma.leagueSetting.deleteMany({ where: { key: `grand-tournoi:${GT_EDITION}` } });
+      const edition = await currentEdition();
+      const config = edition ? await getGTConfig(edition) : null;
+      if (!edition || !config) return NextResponse.json({ success: true });
+      if (config.status !== 'BROUILLON') return NextResponse.json({ error: 'Un tournoi publié ne peut pas être supprimé.' }, { status: 400 });
+      await prisma.grandTournoiMatch.deleteMany({ where: { edition } });
+      await prisma.leagueSetting.deleteMany({ where: { key: `grand-tournoi:${edition}` } });
       return NextResponse.json({ success: true });
     }
 

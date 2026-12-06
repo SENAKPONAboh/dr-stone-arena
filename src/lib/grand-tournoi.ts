@@ -1,4 +1,4 @@
-// ===== GRAND TOURNOI À ÉLIMINATION DIRECTE (saison 1 = SeasonResult « 2026-11 ») =====
+// ===== GRAND TOURNOI À ÉLIMINATION DIRECTE — à la fin de CHAQUE saison (édition = mois de la saison, ex. « 2026-11 ») =====
 // Qualifiés : les 2 premiers de chaque promotion (14). Les 3es de chaque promotion (7) jouent un repêchage :
 //   jour 1 : 3 matchs (le 3e qui a le plus d'XP est exempté) · jour 2 : 2 matchs → 2 repêchés.
 // Les 16 sont tirés au sort (toutes promotions mélangées) : 8es (jour 3), quarts (4), demies (5), finale (6).
@@ -12,9 +12,7 @@ import prisma from '@/lib/prisma';
 import { caseDuration } from '@/lib/case-duration';
 import { readAnswers, getReservedCaseIds, TOURNOI_LATE_GRACE, type StoredAnswer } from '@/lib/tournoi';
 import { getNiveauLabel } from '@/lib/niveau';
-import { ELUS_SEASON } from '@/lib/tournoi-elus';
 
-export const GT_EDITION = ELUS_SEASON;
 export const GT_CASES = 10;
 export const GT_CHAMPION_TITLE_KEY = 'TITRE_CHAMPION_GRAND_TOURNOI';
 export const GT_CHAMPION_TITLE_NAME = 'Champion du Grand Tournoi';
@@ -36,10 +34,30 @@ export type GTStatus = 'BROUILLON' | 'PUBLIE' | 'TERMINE';
 /** reserve : par promotion, cas inédits mis de côté au tirage (retirés des autres modes jusqu'à la fin du tournoi). */
 export type GTConfig = { status: GTStatus; startDay: string; prize: string | null; championId: string | null; drawnAt: string; reserve: Record<string, string[]> };
 const RESERVE_PER_PROMO: Record<string, number> = { MOYEN: 35, DIFFICILE: 25 };
-const configKey = (edition: string) => `grand-tournoi:${edition}`;
+const CONFIG_PREFIX = 'grand-tournoi:';
+const configKey = (edition: string) => `${CONFIG_PREFIX}${edition}`;
 
-export async function getGTConfig(edition = GT_EDITION): Promise<GTConfig | null> {
+/** Édition affichée : la plus récente qui a eu un tirage (en cours ou terminée), sinon null. */
+export async function currentEdition(): Promise<string | null> {
   try {
+    const rows = await prisma.leagueSetting.findMany({ where: { key: { startsWith: CONFIG_PREFIX } }, select: { key: true } });
+    const eds = rows.map(r => r.key.slice(CONFIG_PREFIX.length)).filter(e => /^\d{4}-\d{2}$/.test(e)).sort();
+    return eds.length ? eds[eds.length - 1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Saison à tirer : la dernière saison clôturée (SeasonResult le plus récent). */
+export async function lastClosedSeason(): Promise<string | null> {
+  const row = await prisma.seasonResult.findFirst({ orderBy: { season: 'desc' }, select: { season: true } }).catch(() => null);
+  return row?.season ?? null;
+}
+
+export async function getGTConfig(editionArg?: string): Promise<GTConfig | null> {
+  try {
+    const edition = editionArg ?? await currentEdition();
+    if (!edition) return null;
     const row = await prisma.leagueSetting.findUnique({ where: { key: configKey(edition) } });
     if (!row) return null;
     const v = JSON.parse(row.value);
@@ -50,7 +68,7 @@ export async function getGTConfig(edition = GT_EDITION): Promise<GTConfig | null
   }
 }
 
-export async function setGTConfig(config: GTConfig, client: any = prisma, edition = GT_EDITION) {
+export async function setGTConfig(config: GTConfig, client: any, edition: string) {
   const value = JSON.stringify(config);
   await client.leagueSetting.upsert({ where: { key: configKey(edition) }, create: { key: configKey(edition), value }, update: { value } });
 }
@@ -70,7 +88,7 @@ const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i
 export type GTPlayer = { userId: string; anneeEtude: number; seasonXp: number; placeInPromo: number };
 
 /** Les 3 premiers de chaque promotion (saison de l'édition) : places 1-2 qualifiés, place 3 au repêchage. */
-export async function getGTParticipants(edition = GT_EDITION): Promise<{ direct: GTPlayer[]; thirds: GTPlayer[] }> {
+export async function getGTParticipants(edition: string): Promise<{ direct: GTPlayer[]; thirds: GTPlayer[] }> {
   const direct: GTPlayer[] = [];
   const thirds: GTPlayer[] = [];
   for (let level = 1; level <= 7; level++) {
@@ -92,9 +110,13 @@ export async function getGTParticipants(edition = GT_EDITION): Promise<{ direct:
 type SeatInput = { side: 'A' | 'B'; userId: string; anneeEtude: number; seasonXp: number };
 type MatchInput = { round: RoundKey; slot: number; fromA?: string; fromB?: string; seats: SeatInput[]; exempt?: boolean };
 
-export async function drawGrandTournoi(startDay: string, prize: string | null, edition = GT_EDITION): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function drawGrandTournoi(startDay: string, prize: string | null, edition: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const config = await getGTConfig(edition);
   if (config && config.status !== 'BROUILLON') return { ok: false, message: 'Le tournoi est déjà publié : le tirage ne peut plus être refait.' };
+  const cur = await currentEdition();
+  if (cur && cur !== edition && (await getGTConfig(cur))?.status === 'PUBLIE') {
+    return { ok: false, message: 'Le Grand Tournoi précédent est encore en cours : attends sa finale avant de tirer le suivant.' };
+  }
 
   const { direct, thirds } = await getGTParticipants(edition);
   if (direct.length !== 14 || thirds.length !== 7) {
@@ -234,7 +256,9 @@ async function pickCases(level: number, pattern: string[], seen: Map<string, See
 }
 
 /** Choisit les cas de chaque match complet qui n'en a pas encore. Même promotion → mêmes cas pour les deux. */
-export async function assignMissingCases(edition = GT_EDITION): Promise<{ matches: number; notFresh: number }> {
+export async function assignMissingCases(editionArg?: string): Promise<{ matches: number; notFresh: number }> {
+  const edition = editionArg ?? await currentEdition();
+  if (!edition) return { matches: 0, notFresh: 0 };
   const matches = await prisma.grandTournoiMatch.findMany({ where: { edition, status: 'A_VENIR' }, include: { seats: true } });
   const todo = matches.filter(m => m.seats.length === 2 && m.seats.some(s => s.caseIds.length === 0));
   if (todo.length === 0) return { matches: 0, notFresh: 0 };
@@ -332,7 +356,9 @@ function decide(seats: { userId: string; score: number; totalTime: number; seaso
  * Clôt les matchs dont la journée est finie, fait monter les vainqueurs, choisit les cas des nouveaux matchs
  * et prévient les joueurs. Sans danger si elle est lancée plusieurs fois (verrou + étapes idempotentes).
  */
-export async function advanceGrandTournoi(edition = GT_EDITION): Promise<{ ok: boolean; decided: number; filled: number; message?: string }> {
+export async function advanceGrandTournoi(editionArg?: string): Promise<{ ok: boolean; decided: number; filled: number; message?: string }> {
+  const edition = editionArg ?? await currentEdition();
+  if (!edition) return { ok: false, decided: 0, filled: 0, message: 'Aucun Grand Tournoi.' };
   const config = await getGTConfig(edition);
   if (!config || config.status !== 'PUBLIE') return { ok: false, decided: 0, filled: 0, message: "Le Grand Tournoi n'est pas en cours." };
 
@@ -425,7 +451,9 @@ export async function advanceGrandTournoi(edition = GT_EDITION): Promise<{ ok: b
 }
 
 /** Appelée à l'ouverture des pages : ne lance le passage de tour que s'il y a vraiment quelque chose à faire. */
-export async function advanceIfDue(edition = GT_EDITION): Promise<void> {
+export async function advanceIfDue(editionArg?: string): Promise<void> {
+  const edition = editionArg ?? await currentEdition();
+  if (!edition) return;
   try {
     const config = await getGTConfig(edition);
     if (!config || config.status !== 'PUBLIE') return;
@@ -469,7 +497,7 @@ export async function playerNames(ids: string[]): Promise<Map<string, string>> {
 export type BracketSide = { userId: string | null; name: string; promo: string; score: number | null; time: number | null; played: boolean; winner: boolean; placeholder: boolean };
 export type BracketMatch = { id: string; key: string; status: string; phase: GTMatchPhase; decidedBy: string | null; exempt: boolean; sides: BracketSide[] };
 export type BracketRound = { key: RoundKey; label: string; date: string; matches: BracketMatch[] };
-export type BracketView = { config: GTConfig; rounds: BracketRound[]; championId: string | null; championName: string | null };
+export type BracketView = { edition: string; config: GTConfig; rounds: BracketRound[]; championId: string | null; championName: string | null };
 
 const placeholderLabel = (from: string | null) => {
   if (!from) return 'À venir';
@@ -479,7 +507,9 @@ const placeholderLabel = (from: string | null) => {
   return `Vainqueur ${r === 'R16' ? '8e' : r === 'QF' ? 'quart' : 'demie'} n°${n}`;
 };
 
-export async function getBracketView(edition = GT_EDITION): Promise<BracketView | null> {
+export async function getBracketView(editionArg?: string): Promise<BracketView | null> {
+  const edition = editionArg ?? await currentEdition();
+  if (!edition) return null;
   try {
     const config = await getGTConfig(edition);
     if (!config) return null;
@@ -508,7 +538,7 @@ export async function getBracketView(edition = GT_EDITION): Promise<BracketView 
         }),
       };
     });
-    return { config, rounds, championId: config.championId, championName: config.championId ? names.get(config.championId) ?? null : null };
+    return { edition, config, rounds, championId: config.championId, championName: config.championId ? names.get(config.championId) ?? null : null };
   } catch {
     return null;
   }
