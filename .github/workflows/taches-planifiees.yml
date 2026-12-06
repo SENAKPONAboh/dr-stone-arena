@@ -9,11 +9,12 @@ on:
   schedule:
     - cron: '0 19 * * *'   # chaque jour 19:00 UTC (20:00 à Niamey) : rappels de la Flamme
     - cron: '5 23 * * 0'   # dimanche 23:05 UTC (lundi 00:05 à Niamey) : clôture des ligues
+    - cron: '5 22 * * *'   # chaque jour 22:05 UTC (23:05 à Niamey) : Grand Tournoi, fin de la journée de matchs et passage au tour suivant (sans effet s'il n'y a pas de tournoi en cours)
     - cron: '5 23 1,2 * *' # le 1er et le 2 à 23:05 UTC (le 2 et le 3 à 00:05 à Niamey) : clôture de la saison du mois (le 2e passage est un filet de sécurité, sans effet si déjà clôturée)
   workflow_dispatch:       # bouton « Run workflow » pour lancer à la main
     inputs:
       tache:
-        description: 'flamme, ligues ou saison'
+        description: 'flamme, ligues, saison ou grand-tournoi'
         required: true
         default: 'flamme'
 
@@ -29,6 +30,8 @@ jobs:
             echo "path=/api/cron/${{ inputs.tache }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "5 23 * * 0" ]; then
             echo "path=/api/cron/ligues" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "5 22 * * *" ]; then
+            echo "path=/api/cron/grand-tournoi" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "5 23 1,2 * *" ]; then
             echo "path=/api/cron/saison" >> "$GITHUB_OUTPUT"
           else

@@ -535,6 +535,48 @@ model TournamentEntry {
   @@index([userId])
 }
 
+// ===== GRAND TOURNOI À ÉLIMINATION DIRECTE (prisma/sql/2026-12-grand-tournoi.sql) =====
+// Un match par ligne (repêchage, 8es, quarts, demies, finale) ; un « siège » par joueur du match.
+// fromA / fromB : le match dont le vainqueur viendra occuper ce côté (ex. « R16-3 »).
+model GrandTournoiMatch {
+  id        String   @id @default(cuid())
+  edition   String
+  round     String
+  slot      Int
+  fromA     String?
+  fromB     String?
+  opensAt   DateTime
+  closesAt  DateTime
+  status    String   @default("A_VENIR")
+  winnerId  String?
+  decidedBy String?
+  seats     GrandTournoiSeat[]
+  createdAt DateTime @default(now())
+
+  @@unique([edition, round, slot])
+}
+
+model GrandTournoiSeat {
+  id            String    @id @default(cuid())
+  matchId       String
+  match         GrandTournoiMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  side          String
+  userId        String
+  anneeEtude    Int
+  seasonXp      Int       @default(0)
+  caseIds       String[]  @default([])
+  currentIndex  Int       @default(0)
+  caseStartedAt DateTime?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  score         Int       @default(0)
+  totalTime     Int       @default(0)
+  answers       Json      @default("[]")
+
+  @@unique([matchId, side])
+  @@index([userId])
+}
+
 // ===== LIGUES DE LA SEMAINE (prisma/sql/2026-ligues.sql) =====
 // Ligue actuelle (0 Bronze … 5 Diamant) + étoiles gagnées dans la plus haute ligue ouverte.
 model LeagueProfile {

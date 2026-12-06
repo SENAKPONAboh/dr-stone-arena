@@ -33,6 +33,7 @@ export const TITLES: { key: string; name: string; icon: string; rarity: Rarity; 
   { key: 'TITRE_IMMORTEL', name: "L'Immortel du Diagnostic", icon: '♾️', rarity: 'LEGENDAIRE', priceUA: 48000 },
   { key: 'TITRE_SOUVERAIN', name: "Le Souverain de l'Arène", icon: '🏛️', rarity: 'LEGENDAIRE', priceUA: 60000 },
   { key: 'TITRE_CHAMPION_PROMO', name: 'Champion de Promotion', icon: '🏆', rarity: 'EXCLUSIF', priceUA: 0 },
+  { key: 'TITRE_CHAMPION_GRAND_TOURNOI', name: 'Champion du Grand Tournoi', icon: '👑', rarity: 'EXCLUSIF', priceUA: 0 },
   { key: 'TITRE_LEGENDE_ARENE', name: "Légende de l'Arène", icon: '👑', rarity: 'EXCLUSIF', priceUA: 0 },
 ];
 

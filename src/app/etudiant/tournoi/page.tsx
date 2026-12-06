@@ -7,6 +7,7 @@ import { seasonLabel } from '@/lib/seasons';
 import { tournoiPhase, PHASE_LABEL, readAnswers, TOURNOI_FINALISTS } from '@/lib/tournoi';
 import Countdown from '@/components/tournoi/Countdown';
 import ArenaButton from '@/components/ui/ArenaButton';
+import GrandTournoiSection from '@/components/tournoi/GrandTournoiSection';
 
 const dateFr = (d: Date) => d.toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Porto-Novo' });
 
@@ -47,6 +48,8 @@ export default async function TournoiPage() {
 
   return (
     <div className="space-y-6">
+      <GrandTournoiSection userId={user.id} />
+
       <section className="rounded-3xl border border-line bg-slab p-6 text-center">
         <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gold/15 text-4xl">🏆</div>
         <h1 className="font-display text-xl font-black text-ink">Tournoi mensuel</h1>

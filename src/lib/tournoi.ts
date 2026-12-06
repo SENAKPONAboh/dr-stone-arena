@@ -56,11 +56,18 @@ export function rankEntries<T extends { score: number; totalTime: number; answer
   return [...ranked, ...idle.map(e => ({ ...e, rank: lastRank }))];
 }
 
-/** Cas réservés par un tournoi non terminé : ils ne sont proposés nulle part ailleurs (restent inédits). */
+/** Cas réservés par un tournoi non terminé (mensuel ou Grand Tournoi) : ils ne sont proposés nulle part ailleurs (restent inédits). */
 export async function getReservedCaseIds(): Promise<string[]> {
   try {
     const rows = await prisma.tournament.findMany({ where: { status: { in: ['BROUILLON', 'PUBLIE'] } }, select: { caseIds: true } });
-    return Array.from(new Set(rows.flatMap(r => r.caseIds)));
+    // + cas des matchs du Grand Tournoi pas encore joués
+    const grand = await prisma.grandTournoiSeat.findMany({ where: { match: { status: 'A_VENIR' } }, select: { caseIds: true } }).catch(() => []);
+    // + réserve de cas inédits du Grand Tournoi (mise de côté au tirage, rendue à la fin du tournoi)
+    const settings = await prisma.leagueSetting.findMany({ where: { key: { startsWith: 'grand-tournoi:' } } }).catch(() => []);
+    const reserve = settings.flatMap(st => {
+      try { const v = JSON.parse(st.value); return v?.status !== 'TERMINE' && v?.reserve ? (Object.values(v.reserve).flat() as string[]) : []; } catch { return []; }
+    });
+    return Array.from(new Set([...rows.flatMap(r => r.caseIds), ...grand.flatMap(r => r.caseIds), ...reserve]));
   } catch {
     return [];
   }
