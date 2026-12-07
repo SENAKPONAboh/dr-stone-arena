@@ -53,7 +53,8 @@ async function main() {
   for (const tier of [3, 2, 1, 0]) {
     const inTier = profiles.filter((p) => p.tier === tier && p.user.role === 'ETUDIANT');
     const active = inTier.filter((p) => P.has(p.userId) || Cu.has(p.userId));
-    const eligible = active.filter((p) => P.get(p.userId)?.result !== 'MONTE');
+    // Rubis doit démarrer avec 12 joueurs : en Saphir, même ceux qui viennent de monter peuvent passer (décision d'Arthur, 7 déc.)
+    const eligible = tier === OPEN_BEFORE - 1 ? active : active.filter((p) => P.get(p.userId)?.result !== 'MONTE');
     eligible.sort((a, b) => (tier === OPEN_BEFORE - 1 ? b.stars - a.stars : 0) || (P.get(b.userId)?.points ?? 0) - (P.get(a.userId)?.points ?? 0) || (Cu.get(b.userId)?.points ?? 0) - (Cu.get(a.userId)?.points ?? 0));
     const up = eligible.slice(0, SEATS);
     console.log(`== ${LIGUES[tier]} -> ${LIGUES[tier + 1]} : ${up.length} montent (ligue : ${inTier.length} profils, ${active.length} actifs, ${active.length - eligible.length} viennent de monter et restent)`);
