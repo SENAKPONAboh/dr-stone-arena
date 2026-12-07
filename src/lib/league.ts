@@ -30,6 +30,19 @@ export const leaguesOpen = () => IS_LOCAL || weekKey() >= LEAGUE_START;
 export const GROUP_SIZE = 15;      // taille visée d'un groupe
 export const GROUP_MAX = 20;       // un groupe grandit jusqu'à 20 avant qu'on en ouvre un nouveau (pas de groupe de 2 ou 3)
 export const GROUP_MIN = 6;        // à la clôture, un groupe plus petit est fusionné avec le plus grand de sa ligue
+
+// Bronze (la ligue la plus peuplée) : 2 à 3 groupes chaque semaine (décision d'Arthur, 7 déc. 2026).
+// Le 1er groupe prend 8 joueurs, puis le 2e s'ouvre ; ensuite chaque nouveau va dans le plus petit groupe.
+// Un 3e groupe ne s'ouvre que quand les 2 premiers ont 15 joueurs chacun ; au-delà de 3 groupes, la règle normale reprend.
+const BRONZE_FIRST = 8;
+function bronzeGroup(groups: { groupNo: number; n: number }[], nextNo: number): number {
+  if (groups.length === 0) return 1;
+  const smallest = [...groups].sort((a, b) => a.n - b.n)[0];
+  if (groups.length === 1) return groups[0].n < BRONZE_FIRST ? groups[0].groupNo : nextNo;
+  if (smallest.n < GROUP_SIZE) return smallest.groupNo;
+  if (groups.length === 2) return nextNo;
+  return smallest.n < GROUP_MAX ? smallest.groupNo : nextNo;
+}
 export const STAR_TOP = 3;           // dans la plus haute ligue ouverte : les 3 premiers gagnent une étoile
 export const DUEL_WIN = 30;
 export const DUEL_WIN_HIGHER = 100;
@@ -109,9 +122,11 @@ export async function ensureMember(userId: string): Promise<{ member: Awaited<Re
     // 1) un groupe qui n'a pas encore 15 joueurs ; 2) sinon le plus petit groupe tant qu'il a moins de 20 ; 3) sinon un nouveau groupe
     const underTarget = groups.find((g) => g._count._all < GROUP_SIZE);
     const smallest = [...groups].sort((a, b) => a._count._all - b._count._all)[0];
-    const groupNo = underTarget ? underTarget.groupNo
+    const nextNo = groups.length ? groups[groups.length - 1].groupNo + 1 : 1;
+    const groupNo = tier === 0 ? bronzeGroup(groups.map((g) => ({ groupNo: g.groupNo, n: g._count._all })), nextNo)
+      : underTarget ? underTarget.groupNo
       : smallest && smallest._count._all < GROUP_MAX ? smallest.groupNo
-      : (groups.length ? groups[groups.length - 1].groupNo + 1 : 1);
+      : nextNo;
     const member = await tx.leagueMember.create({ data: { userId, week, tier, groupNo } });
     return { member, created: true };
   });

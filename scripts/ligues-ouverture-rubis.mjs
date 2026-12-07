@@ -80,7 +80,8 @@ async function main() {
   const groupOf = new Map();
   for (const tier of [0, 1, 2, 3, 4]) {
     const list = rows.filter((r) => r.tier === tier);
-    const groups = list.length <= 20 ? 1 : Math.ceil(list.length / 15);
+    // Bronze : 2 groupes dès 9 joueurs (3 au-delà de 30) ; autres ligues : 1 groupe jusqu'à 20
+    const groups = tier === 0 ? (list.length > 30 ? 3 : list.length > 8 ? 2 : 1) : list.length <= 20 ? 1 : Math.ceil(list.length / 15);
     const per = Math.ceil(list.length / groups) || 1;
     list.forEach((r, i) => groupOf.set(r.id, 1 + Math.floor(i / per)));
   }
