@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server';
 import { closeWeek } from '@/lib/league-close';
 import { weekKey, weekStart } from '@/lib/league';
+import { refillLivesWeekly } from '@/lib/lives-weekly';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -15,5 +16,7 @@ export async function GET(request: Request) {
   }
   const prev = weekKey(new Date(weekStart().getTime() - 3600000));
   const result = await closeWeek(prev);
-  return NextResponse.json({ week: prev, ...result });
+  // Fin de semaine : tout le monde repart avec 10 vies (même si la clôture des ligues n'avait rien à faire)
+  const livesRefilled = await refillLivesWeekly().catch(() => -1);
+  return NextResponse.json({ week: prev, ...result, livesRefilled });
 }
