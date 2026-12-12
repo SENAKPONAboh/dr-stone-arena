@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import LogoutButton from '@/components/dashboard/LogoutButton';
 import Link from 'next/link';
 import PremiumPlans from '@/components/dashboard/PremiumPlans';
+import PaymentHelpCard from '@/components/ui/PaymentHelpCard';
 import prisma from '@/lib/prisma';
 import BackLink from '@/components/ui/BackLink';
 
@@ -60,6 +61,8 @@ export default async function PremiumPage() {
           } : null}
           activeMethods={activeMethods}
         />
+
+        <PaymentHelpCard offer="premium" className="mx-auto mt-10 max-w-3xl" />
 
         <div className="mt-12 max-w-3xl mx-auto">
           <LogoutButton />

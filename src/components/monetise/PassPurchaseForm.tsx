@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PaymentHelpCard from '@/components/ui/PaymentHelpCard';
 
 type ActiveMethod = {
   id: string; name: string; icon: string | null;
@@ -57,6 +58,7 @@ export default function PassPurchaseForm({ activeMethods, passActive }: {
       <div className="bg-emerald-400/10 border-2 border-emerald-400/30 p-6 rounded-3xl text-center">
         <p className="font-bold text-emerald-300">✅ Reçu envoyé !</p>
         <p className="text-sm text-white/50 mt-1">L'administrateur validera ton Pass sous peu.</p>
+        <PaymentHelpCard offer="pass" tone="gold" className="mt-5" />
       </div>
     );
   }
@@ -119,6 +121,8 @@ export default function PassPurchaseForm({ activeMethods, passActive }: {
           )}
         </form>
       )}
+
+      <PaymentHelpCard offer="pass" tone="gold" />
     </div>
   );
 }

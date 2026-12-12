@@ -1,6 +1,6 @@
 // Bouton « Contacter l'administration » des pages de connexion et d'inscription :
 // ouvre une discussion WhatsApp avec l'admin (+227 90 01 62 84), message pré-rempli.
-const ADMIN_WHATSAPP = '22790016284';
+export const ADMIN_WHATSAPP = '22790016284';
 
 const SUBJECT = { connexion: 'la connexion', inscription: "l'inscription", 'mot-de-passe': 'mon mot de passe oublié' } as const;
 
