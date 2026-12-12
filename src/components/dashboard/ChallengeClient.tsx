@@ -15,6 +15,7 @@ import Icon from '@/components/ui/Icon';
 import LastSecondsAlert from '@/components/ui/LastSecondsAlert';
 import GradeUpOverlay from '@/components/ui/GradeUpOverlay';
 import { getXpGrade, xpLossFor, type XpGrade } from '@/lib/grades';
+import { readGradeBest, writeGradeBest } from '@/lib/grade-best';
 
 // ⚠️ correctAnswer et explanation ne sont JAMAIS transmis au navigateur avant la réponse :
 // le serveur les renvoie dans la réponse de /api/challenge/submit.
@@ -33,15 +34,6 @@ type ClinicalCaseProps = {
   };
 };
 
-// Meilleur grade déjà fêté dans la saison (mois en cours), gardé sur l'appareil.
-const seasonKey = () => { const d = new Date(); return `arena-grade-best-${d.getFullYear()}-${d.getMonth() + 1}`; };
-function readSeasonBest(fallback: number): number {
-  try { const v = localStorage.getItem(seasonKey()); return v === null ? fallback : Math.max(fallback, Number(v) || 0); } catch { return fallback; }
-}
-function writeSeasonBest(index: number) {
-  try { localStorage.setItem(seasonKey(), String(index)); } catch { /* stockage indisponible : sans gravité */ }
-}
-
 type SubmitResult = {
   isCorrect: boolean;
   xpEarned: number;
@@ -53,7 +45,7 @@ type SubmitResult = {
   explanation: string;
 };
 
-export default function ChallengeClient({ clinicalCase, caseNumber, total, inviteCode = null }: ClinicalCaseProps & { inviteCode?: string | null }) {
+export default function ChallengeClient({ clinicalCase, caseNumber, total, inviteCode = null, userKey }: ClinicalCaseProps & { inviteCode?: string | null; userKey: string }) {
   const router = useRouter();
   const [timeLeft, setTimeLeft] = useState(clinicalCase.durationMax);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -145,8 +137,8 @@ export default function ChallengeClient({ clinicalCase, caseNumber, total, invit
           if (to.index > from.index) {
             // La grande animation ne se joue que la PREMIÈRE fois qu'un grade est atteint dans la saison :
             // après une rétrogradation, remonter affiche seulement un petit message.
-            if (to.index > readSeasonBest(from.index)) {
-              writeSeasonBest(to.index);
+            if (to.index > Math.max(from.index, readGradeBest(userKey) ?? 0)) {
+              writeGradeBest(userKey, to.index);
               pendingGradeRef.current = { from, to };
               gradeTimerRef.current = setTimeout(() => setGradeUp({ from, to }), 1500);
             } else {

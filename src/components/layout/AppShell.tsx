@@ -12,10 +12,12 @@ import Logo from '@/components/ui/Logo';
 import ThemeSwitch from '@/components/ui/ThemeSwitch';
 import BackgroundCells from '@/components/ui/BackgroundCells';
 import { FlameUpWatcher } from '@/components/ui/FlameUpOverlay';
+import { GradeUpWatcher } from '@/components/ui/GradeUpWatcher';
 import { getPlanLabel } from '@/lib/premium';
 import { getNiveauLabel } from '@/lib/niveau';
 
 type AppShellUser = {
+  id: string;
   prenom: string; nom: string; pseudo: string | null; imageUrl: string | null;
   xp: number; lives: number; streak: number;
   anneeEtude: number | null;
@@ -76,6 +78,7 @@ export default function AppShell({
     <div className="arena-skin relative min-h-screen bg-stone font-body text-ink">
       <BackgroundCells />
       <FlameUpWatcher streak={user.streak} storageKey={`${user.prenom}-${user.nom}`} />
+      <GradeUpWatcher xp={user.xp} userKey={user.id} />
 
       {/* ===== SIDEBAR (desktop) ===== */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-line bg-stone/95 backdrop-blur md:flex">
