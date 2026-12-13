@@ -74,16 +74,17 @@ export async function getReservedCaseIds(): Promise<string[]> {
 }
 
 /** Trophées du Grand Tournoi : saisons gagnées (champion) et nombre de Grands Tournois joués. */
-export async function getTournoiTrophies(userId: string): Promise<{ champion: { season: string }[]; played: number }> {
+export async function getTournoiTrophies(userId: string): Promise<{ champion: { season: string }[]; finalist: { season: string }[]; played: number }> {
   try {
-    const settings = await prisma.leagueSetting.findMany({ where: { key: { startsWith: 'grand-tournoi:' } } });
-    const champion = settings.flatMap(st => {
-      try { return JSON.parse(st.value)?.championId === userId ? [{ season: st.key.slice('grand-tournoi:'.length) }] : []; } catch { return []; }
-    }).sort((a, b) => b.season.localeCompare(a.season));
+    // Champion ×N et Finaliste ×N calculés à partir des vraies finales (lib/champion.ts), jamais écrits à la main
+    const { getCrownedEditions } = await import('@/lib/champion');
+    const crowned = await getCrownedEditions();
+    const champion = crowned.filter(e => e.championId === userId).map(e => ({ season: e.edition }));
+    const finalist = crowned.filter(e => e.finalistId === userId).map(e => ({ season: e.edition }));
     const seats = await prisma.grandTournoiSeat.findMany({ where: { userId }, select: { match: { select: { edition: true } } } });
-    return { champion, played: new Set(seats.map(s => s.match.edition)).size };
+    return { champion, finalist, played: new Set(seats.map(s => s.match.edition)).size };
   } catch {
-    return { champion: [], played: 0 };
+    return { champion: [], finalist: [], played: 0 };
   }
 }
 

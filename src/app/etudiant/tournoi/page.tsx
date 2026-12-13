@@ -32,6 +32,16 @@ export default async function TournoiPage() {
         </p>
       </section>
 
+      <Link href="/etudiant/tournoi/temple" className="flex items-center gap-3 rounded-3xl p-4 transition-transform active:scale-[0.98]"
+        style={{ background: 'linear-gradient(135deg, #0a0806, #1b1408)', border: '1px solid rgba(242,193,78,0.6)' }}>
+        <span className="text-3xl">🏛️</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-sm font-extrabold text-[#f2c14e]">Temple des champions</span>
+          <span className="block text-xs text-white/65">Les vainqueurs de chaque Grand Tournoi et leur parcours</span>
+        </span>
+        <span className="font-display font-extrabold text-[#f2c14e]">→</span>
+      </Link>
+
       <GrandTournoiSection userId={user.id} />
 
       {user.anneeEtude && myRank && (

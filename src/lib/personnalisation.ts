@@ -13,8 +13,10 @@ export async function getOrCreatePersonalisationCatalog() {
     })),
     ...FRAMES.map(f => ({
       name: f.name, category: 'CADRE', priceUA: f.priceUA, icon: f.icon, effectKey: f.key,
-      description: "Cadre animé autour de ta photo — remplace l'Anneau d'Or quand il est équipé. Permanent.",
-      isActive: true,
+      description: f.rarity === 'EXCLUSIF'
+        ? "Cadre exclusif du champion en titre du Grand Tournoi. Jamais en vente : il passe au champion suivant."
+        : "Cadre animé autour de ta photo — remplace l'Anneau d'Or quand il est équipé. Permanent.",
+      isActive: f.rarity !== 'EXCLUSIF', // exclusif : invisible en boutique, impossible à acheter
     })),
     ...THEMES.map(t => ({
       name: t.name, category: 'THEME', priceUA: t.priceUA, icon: t.icon, effectKey: t.key,

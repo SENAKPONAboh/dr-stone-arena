@@ -1,7 +1,9 @@
 // Schéma du Grand Tournoi : repêchage → 8es → quarts → demies → finale.
 // Composant d'affichage pur (sans état) : utilisé dans le panel admin et dans l'onglet Tournoi des joueurs.
 // Sur téléphone, le tableau défile horizontalement DANS son cadre (la page, elle, ne défile pas de côté).
+import Link from 'next/link';
 import type { BracketView, BracketMatch } from '@/lib/grand-tournoi';
+import GoldAvatar from '@/components/ui/GoldAvatar';
 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}′${String(s % 60).padStart(2, '0')}″`;
 const WHY: Record<string, string> = { FORFAIT: 'forfait', TEMPS: 'au temps', XP: 'aux XP', HASARD: 'tirage', SCORE: '' };
@@ -54,11 +56,15 @@ export default function GrandTournoiBracket({ view, meId }: { view: BracketView;
   return (
     <div className="space-y-4">
       {view.championName && (
-        <div className="rounded-2xl border-2 border-gold/70 bg-gold/10 p-4 text-center shadow-[0_0_30px_rgb(242_193_78/0.25)]">
-          <p className="text-4xl">👑</p>
-          <p className="mt-1 font-display text-[11px] font-extrabold uppercase tracking-[0.25em] text-gold">Champion du Grand Tournoi</p>
-          <p className="font-display text-xl font-black text-ink">{view.championName}</p>
-        </div>
+        <Link href={`/etudiant/tournoi/temple/${view.edition}`} className="block rounded-2xl p-4 text-center transition-transform active:scale-[0.98]"
+          style={{ background: 'radial-gradient(120% 90% at 50% 0%, #2a1f08 0%, #0f0b05 60%, #050403 100%)', border: '1.5px solid #f2c14e', boxShadow: 'inset 0 0 0 1px rgba(215,218,223,0.25), 0 0 30px rgba(242,193,78,0.25)' }}>
+          <div className="mx-auto w-fit pt-3">
+            <GoldAvatar imageUrl={view.championImage} initials={view.championName!.slice(0, 2).toUpperCase()} frameKey={view.championFrame} premium size={72} />
+          </div>
+          <p className="mt-2 font-display text-[11px] font-extrabold uppercase tracking-[0.25em] text-gold">👑 Grand Champion</p>
+          <p className="font-display text-xl font-black text-[#fff6d6]">{view.championName}</p>
+          <p className="mt-1 text-[11px] font-bold text-[#d7dadf]">Voir son parcours →</p>
+        </Link>
       )}
 
       <div>

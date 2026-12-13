@@ -12,7 +12,7 @@ const D = 86400000, NI = 3600000;
 const localDay = (d: Date) => new Date(d.getTime() + NI).toISOString().slice(0, 10);
 const fr = (n: number) => n.toLocaleString('fr-FR');
 const RESULT_LABEL: Record<string, string> = { MONTE: 'Montés', RESTE: 'Restés', DESCEND: 'Descendus', ETOILE: 'Étoiles' };
-const REASON_LABEL: Record<string, string> = { MONTEE: 'Coffres de montée', ETOILE: 'Coffres étoile', COFFRE: 'Coffres ouverts', DUEL: 'Duels', PREMIUM: 'Coffres Premium', ACHAT: 'Achats boutique', AUTRE: 'Autre' };
+const REASON_LABEL: Record<string, string> = { MONTEE: 'Coffres de montée', ETOILE: 'Coffres étoile', COFFRE: 'Coffres ouverts', DUEL: 'Duels', PREMIUM: 'Coffres Premium', ACHAT: 'Achats boutique', TOURNOI: 'Grand Tournoi', LEGENDE: 'Cadeau Légende', AUTRE: 'Autre' };
 
 export default async function AdminLiguesPage({ searchParams }: { searchParams: Promise<{ jours?: string }> }) {
   const admin = await getCurrentUser();

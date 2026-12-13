@@ -60,15 +60,15 @@ export default async function DuelPage() {
 
   const invites = await prisma.duel.findMany({
     where: { opponentId: user.id, status: 'EN_ATTENTE' },
-    include: { requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true } } },
+    include: { requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true, activeFrameId: true } } },
     orderBy: { createdAt: 'desc' }
   });
 
   const activeDuels = await prisma.duel.findMany({
     where: { status: 'ACCEPTE', OR: [{ requesterId: user.id }, { opponentId: user.id }] },
     include: {
-      requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true } },
-      opponent: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true } }
+      requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true, activeFrameId: true } },
+      opponent: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true, activeFrameId: true } }
     },
     orderBy: { acceptedAt: 'desc' }
   });
@@ -76,8 +76,8 @@ export default async function DuelPage() {
   const recentDuels = await prisma.duel.findMany({
     where: { status: 'TERMINE', OR: [{ requesterId: user.id }, { opponentId: user.id }] },
     include: {
-      requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true } },
-      opponent: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true } }
+      requester: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true, activeFrameId: true } },
+      opponent: { select: { id: true, prenom: true, nom: true, pseudo: true, imageUrl: true, activeFrameId: true } }
     },
     orderBy: { finalizedAt: 'desc' },
     take: 5
@@ -110,7 +110,7 @@ export default async function DuelPage() {
             const opp = me ? d.opponent : d.requester;
             return {
               id: d.id,
-              opponent: { id: opp.id, name: nameOf(opp), imageUrl: opp.imageUrl },
+              opponent: { id: opp.id, name: nameOf(opp), imageUrl: opp.imageUrl, frameKey: opp.activeFrameId },
               myCompleted: me ? d.requesterCompleted : d.opponentCompleted,
               deadline: d.playDeadline ? d.playDeadline.toISOString() : null
             };
@@ -120,7 +120,7 @@ export default async function DuelPage() {
             const opp = me ? d.opponent : d.requester;
             return {
               id: d.id,
-              opponent: { id: opp.id, name: nameOf(opp), imageUrl: opp.imageUrl },
+              opponent: { id: opp.id, name: nameOf(opp), imageUrl: opp.imageUrl, frameKey: opp.activeFrameId },
               won: d.winnerId === null ? null : d.winnerId === user.id,
               myScore: me ? d.requesterScore : d.opponentScore,
               opponentScore: me ? d.opponentScore : d.requesterScore

@@ -241,6 +241,36 @@ export default function GoldAvatar({ imageUrl, initials, passActive = false, fra
         </>
       )}
 
+      {/* ===== 👑 COURONNE DU GRAND CHAMPION (exclusif, champion en titre) : noir profond, or métallique, filet chromé,
+           reflet doré qui tourne lentement, couronne d'or au sommet. Animations : transform / opacity seulement. ===== */}
+      {frame && effect === 'champion' && (
+        <>
+          {/* Reflet : un éclat clair qui fait le tour de l'anneau */}
+          {!reduceMotion && (
+            <motion.div className="absolute inset-0 rounded-full" aria-hidden
+              style={{ background: 'conic-gradient(from 0deg, transparent 0deg, rgba(255,246,214,0.95) 18deg, transparent 40deg, transparent 360deg)', mixBlendMode: 'screen' }}
+              animate={{ rotate: -360 }} transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }} />
+          )}
+          {/* Filet chromé intérieur + liseré noir */}
+          <div className="absolute rounded-full" aria-hidden style={{ inset: Math.max(1, ring * 0.55), border: '1.5px solid #d7dadf', boxShadow: 'inset 0 0 0 1px #0a0806, 0 0 0 1px #0a0806' }} />
+          {/* Couronne d'or */}
+          <svg aria-hidden viewBox="0 0 32 22" style={{
+            position: 'absolute', left: '50%', top: -Math.max(9, size * 0.3), width: Math.max(16, size * 0.52), height: Math.max(11, size * 0.36),
+            transform: 'translateX(-50%)', zIndex: 3, filter: 'drop-shadow(0 0 5px rgba(242,193,78,0.85))',
+            animation: reduceMotion ? undefined : 'fxCrown 2.6s ease-in-out infinite', transformOrigin: '50% 100%',
+          }}>
+            <defs>
+              <linearGradient id="gc-gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fff6d6" /><stop offset="45%" stopColor="#f2c14e" /><stop offset="100%" stopColor="#9a6a12" />
+              </linearGradient>
+            </defs>
+            <path d="M2 20 L4 6 L11 12 L16 2 L21 12 L28 6 L30 20 Z" fill="url(#gc-gold)" stroke="#0a0806" strokeWidth="1.2" strokeLinejoin="round" />
+            <rect x="2" y="17.5" width="28" height="3.5" rx="1" fill="#0a0806" stroke="#d7dadf" strokeWidth="0.8" />
+            <circle cx="16" cy="2.6" r="1.8" fill="#fff6d6" /><circle cx="4" cy="6" r="1.4" fill="#fff6d6" /><circle cx="28" cy="6" r="1.4" fill="#fff6d6" />
+          </svg>
+        </>
+      )}
+
       {/* Photo / initiales */}
       {imageUrl ? (
         <img src={imageUrl} alt="" style={{ width: size, height: size }} className="relative rounded-full object-cover border-2 border-[#0f0a05]" />

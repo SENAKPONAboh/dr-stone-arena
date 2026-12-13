@@ -13,6 +13,7 @@ import ThemeSwitch from '@/components/ui/ThemeSwitch';
 import BackgroundCells from '@/components/ui/BackgroundCells';
 import { FlameUpWatcher } from '@/components/ui/FlameUpOverlay';
 import { GradeUpWatcher } from '@/components/ui/GradeUpWatcher';
+import ChampionPresence from '@/components/champion/ChampionPresence';
 import { getPlanLabel } from '@/lib/premium';
 import { getNiveauLabel } from '@/lib/niveau';
 
@@ -79,6 +80,7 @@ export default function AppShell({
       <BackgroundCells />
       <FlameUpWatcher streak={user.streak} storageKey={`${user.prenom}-${user.nom}`} />
       <GradeUpWatcher xp={user.xp} userKey={user.id} />
+      <ChampionPresence userKey={user.id} />
 
       {/* ===== SIDEBAR (desktop) ===== */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-line bg-stone/95 backdrop-blur md:flex">

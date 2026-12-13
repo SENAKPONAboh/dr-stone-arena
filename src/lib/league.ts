@@ -202,7 +202,7 @@ export async function creditLeagueDuel(duel: { id: string; requesterId: string; 
   }
 }
 
-export type LeagueRow = { userId: string; name: string; imageUrl: string | null; anneeEtude: number | null; points: number; tier: number; rank: number; me: boolean; stars?: number };
+export type LeagueRow = { userId: string; name: string; imageUrl: string | null; frameKey?: string | null; anneeEtude: number | null; points: number; tier: number; rank: number; me: boolean; stars?: number };
 export type LeagueView =
   | { status: 'unavailable' }
   | { status: 'soon'; startsOn: string }
@@ -234,10 +234,10 @@ export async function getLeagueView(userId: string): Promise<LeagueView> {
     const members = await prisma.leagueMember.findMany({
       where: { week, tier: member.tier, groupNo: member.groupNo },
       orderBy: [{ points: 'desc' }, { updatedAt: 'asc' }],
-      select: { userId: true, points: true, tier: true, user: { select: { prenom: true, pseudo: true, imageUrl: true, anneeEtude: true, leagueProfile: { select: { stars: true } } } } },
+      select: { userId: true, points: true, tier: true, user: { select: { prenom: true, pseudo: true, imageUrl: true, activeFrameId: true, anneeEtude: true, leagueProfile: { select: { stars: true } } } } },
     });
     const rows: LeagueRow[] = members.map((m, i) => ({
-      userId: m.userId, name: m.user.pseudo || m.user.prenom, imageUrl: m.user.imageUrl, anneeEtude: m.user.anneeEtude,
+      userId: m.userId, name: m.user.pseudo || m.user.prenom, imageUrl: m.user.imageUrl, frameKey: m.user.activeFrameId, anneeEtude: m.user.anneeEtude,
       points: m.points, tier: m.tier, rank: i + 1, me: m.userId === userId, stars: m.user.leagueProfile?.stars ?? 0,
     }));
     const z = zones(rows.length, member.tier, openTiers);
