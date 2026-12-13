@@ -6,8 +6,9 @@ import DuelInvitationBanner from '@/components/dashboard/DuelInvitationBanner';
 import ArenaClaimCard from '@/components/duel/ArenaClaimCard';
 import { getDuelGrade } from '@/lib/duel';
 import { PremiumOfferAuto } from '@/components/premium/PremiumOfferSheet';
+import GoldAvatar from '@/components/ui/GoldAvatar';
 
-type Person = { id: string; name: string; imageUrl: string | null };
+type Person = { id: string; name: string; imageUrl: string | null; frameKey?: string | null };
 type Invite = { id: string; requesterName: string; requesterImage: string | null; expiresAt: string };
 type ActiveDuel = { id: string; opponent: Person; myCompleted: boolean; deadline: string | null };
 type RecentDuel = { id: string; opponent: Person; won: boolean | null; myScore: number | null; opponentScore: number | null };
@@ -27,7 +28,9 @@ export default function DuelHub({
     ? Math.min(100, Math.round(((stats.won - current.minWins) / (next.minWins - current.minWins)) * 100))
     : 100;
 
-  const avatar = (p: Person) => p.imageUrl
+  const avatar = (p: Person) => p.frameKey
+    ? <span className="flex-shrink-0"><GoldAvatar imageUrl={p.imageUrl} initials={p.name.slice(0, 2).toUpperCase()} frameKey={p.frameKey} size={40} /></span>
+    : p.imageUrl
     ? <img src={p.imageUrl} alt="" className="w-10 h-10 rounded-full object-cover flex-shrink-0" />
     : <div className="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">?</div>;
 

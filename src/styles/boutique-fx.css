@@ -128,3 +128,14 @@
 .theme-glass main h1,
 .theme-glass main h2,
 .theme-glass main span { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
+
+/* ---------- GRAND TOURNOI : titres d'honneur (affichage spécial, le titre enregistré reste inchangé) ---------- */
+/* Champion : « GRAND CHAMPION » — noir profond, or métallique, filet chromé, reflet qui passe */
+.fx-title--champion { position: relative; overflow: hidden; background: linear-gradient(135deg, #0a0806, #1b1408 55%, #0a0806); border: 1px solid #f2c14e; box-shadow: inset 0 0 0 1px rgba(215,218,223,0.35), 0 0 14px rgba(242,193,78,0.35); padding-left: 0.9rem; padding-right: 0.9rem; }
+.fx-title--champion .fx-title-text { font-family: var(--font-display, inherit); font-weight: 800; letter-spacing: 0.14em; background: linear-gradient(180deg, #fff6d6 0%, #f2c14e 55%, #b8860b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fx-title--champion::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,246,214,0.45), transparent); transform: translateX(-160%) skewX(-18deg); animation: fxChampionSheen 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes fxChampionSheen { 0%, 55% { transform: translateX(-160%) skewX(-18deg); } 100% { transform: translateX(320%) skewX(-18deg); } }
+/* Finaliste : argent poli, sans or (ne se confond pas avec le champion) */
+.fx-title--finalist { background: linear-gradient(135deg, #14181c, #262c33); border: 1px solid #c9ccd1; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); padding-left: 0.9rem; padding-right: 0.9rem; }
+.fx-title--finalist .fx-title-text { font-weight: 800; letter-spacing: 0.06em; background: linear-gradient(180deg, #ffffff 0%, #c9ccd1 60%, #8b9097 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { .fx-title--champion::after { animation: none; display: none; } }

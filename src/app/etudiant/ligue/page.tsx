@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import GoldAvatar from '@/components/ui/GoldAvatar';
 import { getLeagueView, getLeaguesOverview, demoAllowed, demoLeagueView, demoOverview, LEAGUES, DUEL_WIN, DUEL_WIN_HIGHER, DUEL_LOSS, DUELS_FULL_POINTS } from '@/lib/league';
 import LeagueCountdown from '@/components/league/LeagueCountdown';
 import ChestOpener from '@/components/league/ChestOpener';
@@ -114,7 +115,9 @@ export default async function LeaguePage({ searchParams }: { searchParams: Promi
                       <li key={r.userId}>
                       <Link href={r.me ? '/etudiant/profil' : `/etudiant/profil/${r.userId}`} className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-transform active:scale-[0.98] ${zone} ${r.me ? 'ring-2 ring-sky' : ''}`}>
                         <span className={`w-7 text-center font-display text-sm font-extrabold ${star ? 'text-gold' : up ? 'text-mala' : down ? 'text-heart' : 'text-mute'}`}>{r.rank}</span>
-                        {r.imageUrl
+                        {r.frameKey
+                          ? <span className="shrink-0"><GoldAvatar imageUrl={r.imageUrl} initials={r.name.slice(0, 2).toUpperCase()} frameKey={r.frameKey} size={36} /></span>
+                          : r.imageUrl
                           // eslint-disable-next-line @next/next/no-img-element
                           ? <img src={r.imageUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
                           : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slab font-display text-sm font-bold">{r.name.charAt(0).toUpperCase()}</span>}

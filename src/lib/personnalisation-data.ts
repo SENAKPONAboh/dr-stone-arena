@@ -34,11 +34,12 @@ export const TITLES: { key: string; name: string; icon: string; rarity: Rarity; 
   { key: 'TITRE_SOUVERAIN', name: "Le Souverain de l'Arène", icon: '🏛️', rarity: 'LEGENDAIRE', priceUA: 60000 },
   { key: 'TITRE_CHAMPION_PROMO', name: 'Champion de Promotion', icon: '🏆', rarity: 'EXCLUSIF', priceUA: 0 },
   { key: 'TITRE_CHAMPION_GRAND_TOURNOI', name: 'Champion du Grand Tournoi', icon: '👑', rarity: 'EXCLUSIF', priceUA: 0 },
+  { key: 'TITRE_FINALISTE_GRAND_TOURNOI', name: 'Finaliste du Grand Tournoi', icon: '🥈', rarity: 'EXCLUSIF', priceUA: 0 },
   { key: 'TITRE_LEGENDE_ARENE', name: "Légende de l'Arène", icon: '👑', rarity: 'EXCLUSIF', priceUA: 0 },
 ];
 
 // 🖼️ CADRES (déjà en CSS inline — inchangés)
-export type FrameEffect = 'fire' | 'ice' | 'neon' | 'galaxy' | 'rainbow' | 'orbit' | 'lightning' | 'aurora' | 'royal' | 'phoenix';
+export type FrameEffect = 'fire' | 'ice' | 'neon' | 'galaxy' | 'rainbow' | 'orbit' | 'lightning' | 'aurora' | 'royal' | 'phoenix' | 'champion';
 
 export type FrameDef = {
   key: string; name: string; icon: string; rarity: Rarity; priceUA: number;
@@ -98,6 +99,11 @@ export const FRAMES: FrameDef[] = [
     effect: 'phoenix', particleColor: '#fb923c',
     gradient: 'conic-gradient(from 0deg, #7f1d1d, #dc2626, #f97316, #fde047, #fff7ed, #f97316, #7f1d1d)',
     glow: ['0 0 14px rgba(239,68,68,0.6)', '0 0 38px rgba(249,115,22,1)', '0 0 14px rgba(239,68,68,0.6)'], duration: 2.2 },
+  // 👑 EXCLUSIF : réservé au champion EN TITRE du Grand Tournoi (jamais en vente ; transféré au champion suivant, voir lib/champion.ts)
+  { key: 'CADRE_GRAND_CHAMPION', name: 'Couronne du Grand Champion', icon: '👑', rarity: 'EXCLUSIF', priceUA: 0,
+    effect: 'champion', particleColor: '#f2c14e',
+    gradient: 'conic-gradient(from 0deg, #0a0806, #3a2a0c, #f2c14e, #fff6d6, #c9ccd1, #0a0806, #7a5a14, #f2c14e, #0a0806)',
+    glow: ['0 0 10px rgba(242,193,78,0.45)', '0 0 28px rgba(242,193,78,0.9)', '0 0 10px rgba(242,193,78,0.45)'], duration: 6 },
 ];
 
 // 🎨 THÈMES — VALEURS CSS INLINE (fix mobile)
@@ -166,4 +172,9 @@ export const THEMES: ThemeDef[] = [
 
 export const getTitleDef = (key?: string | null) => TITLES.find(t => t.key === key) ?? null;
 export const getFrameDef = (key?: string | null) => FRAMES.find(f => f.key === key) ?? null;
+
+// ===== Grand Tournoi : distinctions exclusives (jamais en vente) =====
+export const CHAMPION_TITLE_KEY = 'TITRE_CHAMPION_GRAND_TOURNOI';   // titre historique : gardé à vie
+export const FINALIST_TITLE_KEY = 'TITRE_FINALISTE_GRAND_TOURNOI';  // titre historique : gardé à vie
+export const CHAMPION_FRAME_KEY = 'CADRE_GRAND_CHAMPION';           // cadre du champion EN TITRE : transféré au suivant
 export const getThemeDef = (key?: string | null) => THEMES.find(t => t.key === key) ?? null;

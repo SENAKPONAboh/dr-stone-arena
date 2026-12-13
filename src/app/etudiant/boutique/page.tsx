@@ -29,6 +29,13 @@ export default async function BoutiquePage({ searchParams }: { searchParams: Pro
     prisma.user.findUnique({ where: { id: user.id }, select: { activeFrameId: true, activeTitleId: true, activeThemeId: true } }),
     prisma.leagueProfile.findUnique({ where: { userId: user.id } }).catch(() => null),
   ]);
+  // Objets exclusifs (titre de champion / finaliste, cadre du champion en titre) : jamais en vente, mais visibles
+  // pour celui qui les possède afin qu'il puisse les ré-équiper
+  const ownedIds = inventory.filter((v) => v.quantity > 0).map((v) => v.itemId);
+  const exclusives = ownedIds.length
+    ? await prisma.shopItem.findMany({ where: { id: { in: ownedIds }, isActive: false, category: { in: ['CADRE', 'TITRE', 'THEME'] } } })
+    : [];
+  catalog = [...catalog, ...exclusives.filter((e) => !catalog.some((c) => c.id === e.id))];
   const items = catalog.map((i) => ({
     id: i.id, name: i.name, category: i.category, priceUA: i.priceUA, icon: i.icon, effectKey: i.effectKey, description: i.description,
   }));

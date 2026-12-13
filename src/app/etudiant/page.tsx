@@ -16,6 +16,8 @@ import SeasonWelcome from '@/components/dashboard/SeasonWelcome';
 import { getSeasonWelcome } from '@/lib/season-welcome';
 import SaphirAnnouncePopup from '@/components/dashboard/SaphirAnnouncePopup';
 import TournoiEluPopup from '@/components/dashboard/TournoiEluPopup';
+import ChampionCelebrationPopup from '@/components/champion/ChampionCelebrationPopup';
+import { getCelebrationPopup } from '@/lib/champion';
 import { getTournoiEluAnnouncement } from '@/lib/tournoi-elus';
 import { grantSaphirBonusOnce, getSaphirAnnouncement, SAPHIR_BONUS } from '@/lib/saphir-bonus';
 import { expireStaleDuels } from '@/lib/duel-server';
@@ -189,19 +191,23 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
 
   // Animation « Bienvenue dans la saison N » après une clôture : prioritaire, les autres fenêtres attendent la visite suivante
   const seasonWelcome = await getSeasonWelcome(user.id);
+  // 👑 Annonce officielle du Grand Champion (une seule fois par joueur, 14 jours après sa publication par l'admin)
+  const championCelebration = seasonWelcome ? null : await getCelebrationPopup(user.id);
+  const blocked = !!seasonWelcome || !!championCelebration;
   // « Tu es sélectionné(e) pour le Grand Tournoi » : les 2 premiers de chaque promotion de la saison 1, une seule fois
-  const tournoiElu = seasonWelcome ? null : await getTournoiEluAnnouncement(user.id, user.anneeEtude);
-  const trophy = seasonWelcome || tournoiElu ? null : await getTrophyPopup(user.id);
+  const tournoiElu = blocked ? null : await getTournoiEluAnnouncement(user.id, user.anneeEtude);
+  const trophy = blocked || tournoiElu ? null : await getTrophyPopup(user.id);
   // Annonce « Top 3 Saphir » à chaque joueur, une seule fois (après la fenêtre de trophée s'il en a une)
-  const saphirWinners = !seasonWelcome && !tournoiElu && !trophy && leaguesOpen() ? await getSaphirAnnouncement(user.id) : null;
+  const saphirWinners = !blocked && !tournoiElu && !trophy && leaguesOpen() ? await getSaphirAnnouncement(user.id) : null;
   // Annonce « Gagne des vies » (le + à côté des cœurs), une seule fois, quand aucune autre fenêtre n'est ouverte
-  const livesAnnounce = !seasonWelcome && !tournoiElu && !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
+  const livesAnnounce = !blocked && !tournoiElu && !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
     ? await Promise.all([getOrCreateInviteCode(user.id), getInviteStats(user.id)])
     : null;
 
   return (
     <div className="space-y-5">
       {seasonWelcome && <SeasonWelcome {...seasonWelcome} firstName={user.pseudo || user.prenom} />}
+      {championCelebration && <ChampionCelebrationPopup data={championCelebration} />}
       {tournoiElu && <TournoiEluPopup name={user.pseudo || user.prenom} place={tournoiElu.place} promo={getNiveauLabel(tournoiElu.anneeEtude)} imageUrl={tournoiElu.imageUrl} />}
       {trophy && <TrophyPopup popupKey={trophy.key} title={trophy.title} subtitle={trophy.subtitle} xp={trophy.xp} rank={trophy.rank} />}
       {saphirWinners && <SaphirAnnouncePopup winners={saphirWinners} bonus={SAPHIR_BONUS} meId={user.id} />}

@@ -445,7 +445,17 @@ export async function advanceGrandTournoi(editionArg?: string): Promise<{ ok: bo
     }
   }, { timeout: 90000 });
 
-  if (crowned) await grantChampionTitle(crowned);
+  if (crowned) {
+    await grantChampionTitle(crowned);
+    // Champion EN TITRE : cadre exclusif transféré + titre du finaliste (lib/champion.ts, idempotent, non bloquant).
+    // Les UA, le Premium et l'annonce restent une action admin (panel → Grand Tournoi → Récompenses).
+    try {
+      const { applyCrowningHonors } = await import('@/lib/champion');
+      await applyCrowningHonors(edition);
+    } catch (e) {
+      console.error('Grand Tournoi : distinctions du couronnement (non bloquant) :', e);
+    }
+  }
   await sendNotices(notices);
   return { ok: true, decided: res.decided, filled: res.filled };
 }
@@ -497,7 +507,7 @@ export async function playerNames(ids: string[]): Promise<Map<string, string>> {
 export type BracketSide = { userId: string | null; name: string; promo: string; score: number | null; time: number | null; played: boolean; winner: boolean; placeholder: boolean };
 export type BracketMatch = { id: string; key: string; status: string; phase: GTMatchPhase; decidedBy: string | null; exempt: boolean; sides: BracketSide[] };
 export type BracketRound = { key: RoundKey; label: string; date: string; matches: BracketMatch[] };
-export type BracketView = { edition: string; config: GTConfig; rounds: BracketRound[]; championId: string | null; championName: string | null };
+export type BracketView = { edition: string; config: GTConfig; rounds: BracketRound[]; championId: string | null; championName: string | null; championImage?: string | null; championFrame?: string | null };
 
 const placeholderLabel = (from: string | null) => {
   if (!from) return 'À venir';
@@ -538,7 +548,13 @@ export async function getBracketView(editionArg?: string): Promise<BracketView |
         }),
       };
     });
-    return { edition, config, rounds, championId: config.championId, championName: config.championId ? names.get(config.championId) ?? null : null };
+    const champ = config.championId
+      ? await prisma.user.findUnique({ where: { id: config.championId }, select: { imageUrl: true, activeFrameId: true } }).catch(() => null)
+      : null;
+    return {
+      edition, config, rounds, championId: config.championId, championName: config.championId ? names.get(config.championId) ?? null : null,
+      championImage: champ?.imageUrl ?? null, championFrame: champ?.activeFrameId ?? null,
+    };
   } catch {
     return null;
   }

@@ -12,6 +12,7 @@ import { expireStaleDuels } from '@/lib/duel-server';
 import { getTodaySelection } from '@/lib/daily-cases';
 import { getDuelGrade } from '@/lib/duel';
 import { getEffectiveDuelQuota } from '@/lib/decouverte';
+import ChampionMonument from '@/components/champion/ChampionMonument';
 
 export default async function ArenePage() {
   const user = await getCurrentUserCore();
@@ -63,6 +64,8 @@ export default async function ArenePage() {
 
   return (
     <div className="space-y-6">
+      {/* 👑 Monument du Grand Champion en titre (rien s'il n'y a pas encore de champion) */}
+      <ChampionMonument />
 
       {invites.length > 0 && (
         <DuelInvitationBanner tier={user.premiumTier} invites={invites.map(d => ({
