@@ -6,7 +6,7 @@ import { calculateRegeneratedLives } from '@/lib/lives';
 import { getEffectiveRegenMs, regenLabel, discoveryDaysLeft } from '@/lib/decouverte';
 import DiscoveryBanner from '@/components/dashboard/DiscoveryBanner';
 import { notifyUser } from '@/lib/notify';
-import { WHATSAPP_COMMUNITY_URL } from '@/lib/community';
+import { WHATSAPP_COMMUNITY_URL, FACEBOOK_PAGE_URL } from '@/lib/community';
 import WhatsappVerifyCard from '@/components/dashboard/WhatsappVerifyCard';
 import Link from 'next/link';
 import DuelInvitationBanner from '@/components/dashboard/DuelInvitationBanner';
@@ -47,6 +47,9 @@ import { PremiumOfferAuto } from '@/components/premium/PremiumOfferSheet';
 import InviteForLives from '@/components/dashboard/InviteForLives';
 import { getOrCreateInviteCode, getInviteStats, shouldShowLivesAnnouncement } from '@/lib/invites';
 import LivesAnnouncePopup from '@/components/dashboard/LivesAnnouncePopup';
+import FacebookFollowPopup from '@/components/dashboard/FacebookFollowPopup';
+import FacebookIcon from '@/components/ui/FacebookIcon';
+import { shouldShowFacebookAnnouncement } from '@/lib/facebook-annonce';
 
 export default async function EtudiantDashboard({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   const user = await getCurrentUserCore();
@@ -203,6 +206,8 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
   const livesAnnounce = !blocked && !tournoiElu && !trophy && !saphirWinners && (await shouldShowLivesAnnouncement(user.id))
     ? await Promise.all([getOrCreateInviteCode(user.id), getInviteStats(user.id)])
     : null;
+  // « Abonne-toi à notre page Facebook » : une seule fois, quand aucune autre fenêtre n'est ouverte
+  const facebookAnnounce = !blocked && !tournoiElu && !trophy && !saphirWinners && !livesAnnounce && (await shouldShowFacebookAnnouncement(user.id));
 
   return (
     <div className="space-y-5">
@@ -211,6 +216,7 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
       {tournoiElu && <TournoiEluPopup name={user.pseudo || user.prenom} place={tournoiElu.place} promo={getNiveauLabel(tournoiElu.anneeEtude)} imageUrl={tournoiElu.imageUrl} />}
       {trophy && <TrophyPopup popupKey={trophy.key} title={trophy.title} subtitle={trophy.subtitle} xp={trophy.xp} rank={trophy.rank} />}
       {saphirWinners && <SaphirAnnouncePopup winners={saphirWinners} bonus={SAPHIR_BONUS} meId={user.id} />}
+      {facebookAnnounce && <FacebookFollowPopup />}
       {livesAnnounce && <LivesAnnouncePopup premiumTier={user.isPremium ? user.premiumTier : null} code={livesAnnounce[0]} joined={livesAnnounce[1].joined} rewarded={livesAnnounce[1].rewarded} />}
 
       {/* Invitations de duel (bannière géante — uniquement si présentes) */}
@@ -381,11 +387,17 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
           </div>
         </Link>
 
-        {/* WhatsApp discret */}
-        <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-2xl bg-slab py-2.5 text-xs font-bold text-mute transition-colors hover:text-mala">
-          <Icon name="chat" size={16} /> Rejoins la communauté WhatsApp
-        </a>
+        {/* Communauté WhatsApp + page Facebook (boutons permanents, côte à côte) */}
+        <div className="grid grid-cols-2 gap-2">
+          <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 rounded-2xl bg-slab px-2 py-2.5 text-center text-xs font-bold text-mute transition-colors hover:text-mala">
+            <Icon name="chat" size={16} /> Communauté WhatsApp
+          </a>
+          <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 rounded-2xl bg-slab px-2 py-2.5 text-center text-xs font-bold text-mute transition-colors hover:text-[#4a9bff]">
+            <span className="text-[#4a9bff]"><FacebookIcon size={15} /></span> Notre page Facebook
+          </a>
+        </div>
       </HomeStagger>
     </div>
   );
