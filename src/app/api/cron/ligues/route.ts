@@ -17,6 +17,7 @@ export async function GET(request: Request) {
   const prev = weekKey(new Date(weekStart().getTime() - 3600000));
   const result = await closeWeek(prev);
   // Fin de semaine : tout le monde repart avec 10 vies (même si la clôture des ligues n'avait rien à faire)
-  const livesRefilled = await refillLivesWeekly().catch(() => -1);
+  // (une seule fois par semaine : si le filet de sécurité l'a déjà fait, renvoie 0)
+  const livesRefilled = await refillLivesWeekly(weekKey()).catch(() => -1);
   return NextResponse.json({ week: prev, ...result, livesRefilled });
 }

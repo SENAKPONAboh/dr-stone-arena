@@ -3,6 +3,7 @@ import { getCurrentUserCore } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import prisma from '@/lib/prisma';
 import { calculateRegeneratedLives } from '@/lib/lives';
+import { refillLivesIfNeeded } from '@/lib/lives-weekly';
 import { getEffectiveRegenMs, regenLabel, discoveryDaysLeft } from '@/lib/decouverte';
 import DiscoveryBanner from '@/components/dashboard/DiscoveryBanner';
 import { notifyUser } from '@/lib/notify';
@@ -67,6 +68,12 @@ export default async function EtudiantDashboard({ searchParams }: { searchParams
     });
     user.isPremium = false;
     user.premiumTier = null;
+  }
+
+  // Début de semaine : vies remises à 10 si la tâche du dimanche ne l'a pas fait (GitHub la saute parfois)
+  if (await refillLivesIfNeeded()) {
+    const fresh = await prisma.user.findUnique({ where: { id: user.id }, select: { lives: true, lastLifeLostAt: true } });
+    if (fresh) { user.lives = fresh.lives; user.lastLifeLostAt = fresh.lastLifeLostAt; }
   }
 
   // Régénération des vies

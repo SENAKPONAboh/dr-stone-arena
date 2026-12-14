@@ -92,6 +92,9 @@ export function zones(n: number, tier: number, openTiers: number) {
 export async function closePreviousWeekIfNeeded() {
   try {
     const prev = weekKey(new Date(weekStart().getTime() - 3600000));
+    // Les vies de la nouvelle semaine reviennent à 10 en même temps que la clôture (filet si la tâche du dimanche a sauté)
+    const { refillLivesIfNeeded } = await import('@/lib/lives-weekly');
+    await refillLivesIfNeeded();
     const done = await prisma.leagueSetting.findUnique({ where: { key: `closed:${prev}` } });
     if (done) return;
     const any = await prisma.leagueMember.findFirst({ where: { week: prev }, select: { id: true } });
